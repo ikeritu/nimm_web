@@ -1,0 +1,238 @@
+[
+    {
+        "fecha": "2026-05-07 19:41:37",
+        "usuario": "Iker",
+        "ganador": "IA",
+        "movimientos": [
+            {
+                "jugador": "Iker",
+                "retira": 1,
+                "quedan": 19
+            },
+            {
+                "jugador": "IA",
+                "retira": 1,
+                "quedan": 18
+            },
+            {
+                "jugador": "Iker",
+                "retira": 2,
+                "quedan": 16
+            },
+            {
+                "jugador": "IA",
+                "retira": 1,
+                "quedan": 15
+            },
+            {
+                "jugador": "Iker",
+                "retira": 1,
+                "quedan": 14
+            },
+            {
+                "jugador": "IA",
+                "retira": 1,
+                "quedan": 13
+            },
+            {
+                "jugador": "Iker",
+                "retira": 2,
+                "quedan": 11
+            },
+            {
+                "jugador": "IA",
+                "retira": 1,
+                "quedan": 10
+            },
+            {
+                "jugador": "Iker",
+                "retira": 2,
+                "quedan": 8
+            },
+            {
+                "jugador": "IA",
+                "retira": 1,
+                "quedan": 7
+            },
+            {
+                "jugador": "Iker",
+                "retira": 1,
+                "quedan": 6
+            },
+            {
+                "jugador": "IA",
+                "retira": 2,
+                "quedan": 4
+            },
+            {
+                "jugador": "Iker",
+                "retira": 1,
+                "quedan": 3
+            },
+            {
+                "jugador": "IA",
+                "retira": 2,
+                "quedan": 1
+            },
+            {
+                "jugador": "Iker",
+                "retira": 1,
+                "quedan": 0
+            }
+        ]
+    },
+    {
+        "fecha": "2026-05-07 19:49:17",
+        "usuario": "Iker",
+        "ganador": "IA",
+        "movimientos": [
+            {
+                "jugador": "Iker",
+                "retira": 2,
+                "quedan": 18
+            },
+            {
+                "jugador": "IA",
+                "retira": 2,
+                "quedan": 16
+            },
+            {
+                "jugador": "Iker",
+                "retira": 2,
+                "quedan": 14
+            },
+            {
+                "jugador": "IA",
+                "retira": 1,
+                "quedan": 13
+            },
+            {
+                "jugador": "Iker",
+                "retira": 2,
+                "quedan": 11
+            },
+            {
+                "jugador": "IA",
+                "retira": 1,
+                "quedan": 10
+            },
+            {
+                "jugador": "Iker",
+                "retira": 2,
+                "quedan": 8
+            },
+            {
+                "jugador": "IA",
+                "retira": 1,
+                "quedan": 7
+            },
+            {
+                "jugador": "Iker",
+                "retira": 2,
+                "quedan": 5
+            },
+            {
+                "jugador": "IA",
+                "retira": 1,
+                "quedan": 4
+            },
+            {
+                "jugador": "Iker",
+                "retira": 2,
+                "quedan": 2
+            },
+            {
+                "jugador": "IA",
+                "retira": 1,
+                "quedan": 1
+            },
+            {
+                "jugador": "Iker",
+                "retira": 1,
+                "quedan": 0
+            }
+        ]
+    },
+    {
+        "fecha": "2026-05-07 19:56:03",
+        "usuario": "iker",
+        "ganador": "IA",
+        "movimientos": [
+            {
+                "jugador": "iker",
+                "retira": 1,
+                "quedan": 19
+            },
+            {
+                "jugador": "IA",
+                "retira": 1,
+                "quedan": 18
+            },
+            {
+                "jugador": "iker",
+                "retira": 1,
+                "quedan": 17
+            },
+            {
+                "jugador": "IA",
+                "retira": 1,
+                "quedan": 16
+            },
+            {
+                "jugador": "iker",
+                "retira": 1,
+                "quedan": 15
+            },
+            {
+                "jugador": "IA",
+                "retira": 2,
+                "quedan": 13
+            },
+            {
+                "jugador": "iker",
+                "retira": 1,
+                "quedan": 12
+            },
+            {
+                "jugador": "IA",
+                "retira": 2,
+                "quedan": 10
+            },
+            {
+                "jugador": "iker",
+                "retira": 1,
+                "quedan": 9
+            },
+            {
+                "jugador": "IA",
+                "retira": 2,
+                "quedan": 7
+            },
+            {
+                "jugador": "iker",
+                "retira": 1,
+                "quedan": 6
+            },
+            {
+                "jugador": "IA",
+                "retira": 2,
+                "quedan": 4
+            },
+            {
+                "jugador": "iker",
+                "retira": 1,
+                "quedan": 3
+            },
+            {
+                "jugador": "IA",
+                "retira": 2,
+                "quedan": 1
+            },
+            {
+                "jugador": "iker",
+                "retira": 1,
+                "quedan": 0
+            }
+        ]
+    }
+]
