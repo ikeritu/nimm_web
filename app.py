@@ -4,6 +4,7 @@ from datetime import datetime
 import smtplib
 import os
 import json
+import threading
 from email.message import EmailMessage
 
 load_dotenv()
@@ -60,6 +61,7 @@ def send_winner_email(username, moves):
     email_to = os.getenv("EMAIL_TO")
 
     if not email_user or not email_password:
+        print("Variables EMAIL no configuradas")
         return
 
     msg = EmailMessage()
@@ -82,10 +84,12 @@ Movimientos:
 
     try:
 
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as smtp:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15) as smtp:
 
             smtp.login(email_user, email_password)
             smtp.send_message(msg)
+
+            print("Email enviado correctamente")
 
     except Exception as e:
         print("Error enviando email:", e)
@@ -125,7 +129,11 @@ def save_game_route():
     save_game(username, winner, moves)
 
     if winner == "Usuario":
-        send_winner_email(username, moves)
+
+        threading.Thread(
+            target=send_winner_email,
+            args=(username, moves)
+        ).start()
 
     return jsonify({
         "status": "ok"

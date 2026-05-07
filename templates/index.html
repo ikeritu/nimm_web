@@ -25,72 +25,253 @@ input{padding:14px;border-radius:10px;border:none;width:300px;max-width:90%;font
 </style>
 </head>
 <body>
-<div id="loginScreen" class="screen active"><div class="card"><h1>🎮 NIMM vs IA</h1><p>Introduce tu usuario para comenzar la partida.</p><input id="usernameInput" type="text" placeholder="Usuario"><br><br><button onclick="startLoading()">Entrar</button></div></div>
 
-<div id="loadingScreen" class="screen"><div class="card"><h1>Preparando partida...</h1><div class="loader"><div class="bar"></div></div><h2>Cómo jugar al NIMM</h2><div class="rules"><p>En esta versión del NIMM la partida empieza con 20 piedras. Tú juegas siempre primero y después juega la IA.</p><p>En cada turno solo puedes hacer una de estas dos acciones: retirar 1 piedra o retirar 2 piedras.</p><p>La regla más importante es esta: pierde quien retira la última piedra.</p></div></div></div>
+<div id="loginScreen" class="screen active">
+  <div class="card">
+    <h1>🎮 NIMM vs IA</h1>
+    <p>Introduce tu usuario para comenzar la partida.</p>
+    <input id="usernameInput" type="text" placeholder="Usuario">
+    <br><br>
+    <button onclick="startLoading()">Entrar</button>
+  </div>
+</div>
 
-<div id="gameScreen" class="screen"><div class="card"><h1>NIMM vs IA</h1><p>Jugador: <span id="usernameDisplay" class="username"></span></p><h2 id="stonesText">Quedan 20 piedras</h2><div id="stonesContainer" class="stones"></div><br><button id="btn1" onclick="playerMove(1)">Retirar 1 piedra</button><button id="btn2" onclick="playerMove(2)">Retirar 2 piedras</button><div id="log" class="log"></div></div></div>
+<div id="loadingScreen" class="screen">
+  <div class="card">
+    <h1>Preparando partida...</h1>
+    <div class="loader"><div class="bar"></div></div>
+    <h2>Cómo jugar al NIMM</h2>
+    <div class="rules">
+      <p>En esta versión del NIMM la partida empieza con 20 piedras. Tú juegas siempre primero y después juega la IA.</p>
+      <p>En cada turno solo puedes hacer una de estas dos acciones: retirar 1 piedra o retirar 2 piedras.</p>
+      <p>La regla más importante es esta: pierde quien retira la última piedra.</p>
+    </div>
+  </div>
+</div>
 
-<div id="endScreen" class="screen"><div id="resultCard" class="card result-card"><div id="finalIcon" class="final-icon"></div><h1 id="finalTitle"></h1><p id="finalMessage" class="final-message"></p><button onclick="restartGame()">Jugar otra vez</button><button class="danger" onclick="showHistory()">Ver histórico</button><div id="historyLog" class="log" style="display:none;"></div></div></div>
+<div id="gameScreen" class="screen">
+  <div class="card">
+    <h1>NIMM vs IA</h1>
+    <p>Jugador: <span id="usernameDisplay" class="username"></span></p>
+    <h2 id="stonesText">Quedan 20 piedras</h2>
+    <div id="stonesContainer" class="stones"></div>
+    <br>
+    <button id="btn1" onclick="playerMove(1)">Retirar 1 piedra</button>
+    <button id="btn2" onclick="playerMove(2)">Retirar 2 piedras</button>
+    <div id="log" class="log"></div>
+  </div>
+</div>
+
+<div id="endScreen" class="screen">
+  <div id="resultCard" class="card result-card">
+    <div id="finalIcon" class="final-icon"></div>
+    <h1 id="finalTitle"></h1>
+    <p id="finalMessage" class="final-message"></p>
+    <button onclick="restartGame()">Jugar otra vez</button>
+    <button class="danger" onclick="showHistory()">Ver histórico</button>
+    <div id="historyLog" class="log" style="display:none;"></div>
+  </div>
+</div>
 
 <script>
-let username="";let stones=20;let gameOver=false;let moves=[];
-function showScreen(id){document.querySelectorAll(".screen").forEach(screen=>{screen.classList.remove("active")});document.getElementById(id).classList.add("active")}
-function startLoading(){username=document.getElementById("usernameInput").value.trim();if(username===""){alert("Introduce usuario");return}document.getElementById("usernameDisplay").textContent=username;showScreen("loadingScreen");setTimeout(()=>{showScreen("gameScreen");renderStones();updateText();addLog("Empieza la partida. Turno de "+username+".")},8000)}
-function renderStones(){const container=document.getElementById("stonesContainer");container.innerHTML="";for(let i=0;i<stones;i++){const stone=document.createElement("div");stone.className="stone";container.appendChild(stone)}}
-function updateText(){document.getElementById("stonesText").textContent=`Quedan ${stones} piedras`;document.getElementById("btn1").disabled=gameOver||stones<1;document.getElementById("btn2").disabled=gameOver||stones<2}
-function addLog(text){const log=document.getElementById("log");log.innerHTML+=`<p>${text}</p>`;log.scrollTop=log.scrollHeight}
-async function playerMove(amount){if(gameOver)return;if(amount>stones)return;stones-=amount;moves.push({jugador:username,retira:amount,quedan:stones});addLog(`${username} retira ${amount} piedra(s). Quedan ${stones}.`);renderStones();updateText();if(stones===0){await endGame("IA",`${username} retiró la última piedra.`);return}disableButtons(true);setTimeout(async()=>{await aiTurn();if(!gameOver){disableButtons(false);updateText()}},800)}
-async function aiTurn(){if(gameOver)return;const response=await fetch("/ai-move",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({stones})});const data=await response.json();const amount=data.move;stones-=amount;moves.push({jugador:"IA",retira:amount,quedan:stones});addLog(`IA retira ${amount} piedra(s). Quedan ${stones}.`);renderStones();updateText();if(stones===0){await endGame("Usuario","La IA retiró la última piedra.")}}
-function disableButtons(disabled){document.getElementById("btn1").disabled=disabled;document.getElementById("btn2").disabled=disabled}
+let username="";
+let stones=20;
+let gameOver=false;
+let moves=[];
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(screen=>screen.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function startLoading(){
+  username=document.getElementById("usernameInput").value.trim();
+  if(username===""){
+    alert("Introduce usuario");
+    return;
+  }
+  document.getElementById("usernameDisplay").textContent=username;
+  showScreen("loadingScreen");
+  setTimeout(()=>{
+    showScreen("gameScreen");
+    renderStones();
+    updateText();
+    addLog("Empieza la partida. Turno de "+username+".");
+  },8000);
+}
+
+function renderStones(){
+  const container=document.getElementById("stonesContainer");
+  container.innerHTML="";
+  for(let i=0;i<stones;i++){
+    const stone=document.createElement("div");
+    stone.className="stone";
+    container.appendChild(stone);
+  }
+}
+
+function updateText(){
+  document.getElementById("stonesText").textContent=`Quedan ${stones} piedras`;
+  document.getElementById("btn1").disabled=gameOver||stones<1;
+  document.getElementById("btn2").disabled=gameOver||stones<2;
+}
+
+function addLog(text){
+  const log=document.getElementById("log");
+  log.innerHTML+=`<p>${text}</p>`;
+  log.scrollTop=log.scrollHeight;
+}
+
+async function playerMove(amount){
+  if(gameOver)return;
+  if(amount>stones)return;
+
+  stones-=amount;
+  moves.push({jugador:username,retira:amount,quedan:stones});
+
+  addLog(`${username} retira ${amount} piedra(s). Quedan ${stones}.`);
+  renderStones();
+  updateText();
+
+  if(stones===0){
+    endGame("IA",`${username} retiró la última piedra.`);
+    return;
+  }
+
+  disableButtons(true);
+
+  setTimeout(async()=>{
+    await aiTurn();
+    if(!gameOver){
+      disableButtons(false);
+      updateText();
+    }
+  },800);
+}
+
+async function aiTurn(){
+  if(gameOver)return;
+
+  const response=await fetch("/ai-move",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({stones})
+  });
+
+  const data=await response.json();
+  const amount=data.move;
+
+  stones-=amount;
+  moves.push({jugador:"IA",retira:amount,quedan:stones});
+
+  addLog(`IA retira ${amount} piedra(s). Quedan ${stones}.`);
+  renderStones();
+  updateText();
+
+  if(stones===0){
+    endGame("Usuario","La IA retiró la última piedra.");
+  }
+}
+
+function disableButtons(disabled){
+  document.getElementById("btn1").disabled=disabled;
+  document.getElementById("btn2").disabled=disabled;
+}
+
 function endGame(winner,message){
-    gameOver = true;
+  gameOver=true;
 
-    const resultCard = document.getElementById("resultCard");
-    const finalIcon = document.getElementById("finalIcon");
-    const finalTitle = document.getElementById("finalTitle");
-    const finalMessage = document.getElementById("finalMessage");
+  const resultCard=document.getElementById("resultCard");
+  const finalIcon=document.getElementById("finalIcon");
+  const finalTitle=document.getElementById("finalTitle");
+  const finalMessage=document.getElementById("finalMessage");
 
-    resultCard.classList.remove("result-win","result-lose");
-    finalTitle.classList.remove("final-win-title","final-lose-title");
+  resultCard.classList.remove("result-win","result-lose");
+  finalTitle.classList.remove("final-win-title","final-lose-title");
 
-    if(winner === "Usuario"){
-        resultCard.classList.add("result-win");
-        finalTitle.classList.add("final-win-title");
-        finalIcon.textContent = "🎉🏆";
-        finalTitle.textContent = "¡ENHORABUENA!";
-        finalMessage.textContent = "Has ganado a la IA. " + message;
-        launchConfetti();
-    }else{
-        resultCard.classList.add("result-lose");
-        finalTitle.classList.add("final-lose-title");
-        finalIcon.textContent = "💀🤖";
-        finalTitle.textContent = "HAS PERDIDO";
-        finalMessage.textContent = "La IA gana la partida. " + message;
+  if(winner==="Usuario"){
+    resultCard.classList.add("result-win");
+    finalTitle.classList.add("final-win-title");
+    finalIcon.textContent="🎉🏆";
+    finalTitle.textContent="¡ENHORABUENA!";
+    finalMessage.textContent="Has ganado a la IA. "+message;
+    launchConfetti();
+  }else{
+    resultCard.classList.add("result-lose");
+    finalTitle.classList.add("final-lose-title");
+    finalIcon.textContent="💀🤖";
+    finalTitle.textContent="HAS PERDIDO";
+    finalMessage.textContent="La IA gana la partida. "+message;
+  }
+
+  document.getElementById("historyLog").style.display="none";
+  document.getElementById("historyLog").innerHTML="";
+  showScreen("endScreen");
+
+  fetch("/save-game",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      username:username,
+      winner:winner,
+      moves:moves
+    })
+  }).catch(error=>{
+    console.log("No se pudo guardar/enviar la partida:",error);
+  });
+}
+
+function launchConfetti(){
+  const colors=["#22c55e","#eab308","#3b82f6","#ec4899","#f97316","#a855f7","#ef4444"];
+  for(let i=0;i<140;i++){
+    const confetti=document.createElement("div");
+    confetti.className="confetti-piece";
+    confetti.style.left=Math.random()*100+"vw";
+    confetti.style.backgroundColor=colors[Math.floor(Math.random()*colors.length)];
+    confetti.style.animationDuration=(2.5+Math.random()*2.5)+"s";
+    confetti.style.animationDelay=Math.random()*0.7+"s";
+    document.body.appendChild(confetti);
+    setTimeout(()=>confetti.remove(),6000);
+  }
+}
+
+function restartGame(){
+  stones=20;
+  gameOver=false;
+  moves=[];
+  document.getElementById("log").innerHTML="";
+  renderStones();
+  updateText();
+  addLog("Nueva partida iniciada. Turno de "+username+".");
+  showScreen("gameScreen");
+}
+
+async function showHistory(){
+  const historyLog=document.getElementById("historyLog");
+  historyLog.style.display="block";
+
+  try{
+    const response=await fetch("/history");
+    const history=await response.json();
+
+    if(history.length===0){
+      historyLog.innerHTML="<p>No hay partidas guardadas.</p>";
+      return;
     }
 
-    showScreen("endScreen");
-
-    fetch("/save-game",{
-        method:"POST",
-        headers:{
-            "Content-Type":"application/json"
-        },
-        body:JSON.stringify({
-            username: username,
-            winner: winner,
-            moves: moves
-        })
-    }).catch(error=>{
-        console.log("No se pudo guardar/enviar la partida:", error);
-    });
+    historyLog.innerHTML=history.map(game=>`
+      <p>
+        <strong>${game.fecha}</strong><br>
+        Usuario: ${game.usuario}<br>
+        Ganador: ${game.ganador}<br>
+        Movimientos: ${game.movimientos.length}
+      </p>
+      <hr>
+    `).join("");
+  }catch(error){
+    historyLog.innerHTML="<p>No se pudo cargar el histórico.</p>";
+  }
 }
-const resultCard=document.getElementById("resultCard");const finalIcon=document.getElementById("finalIcon");const finalTitle=document.getElementById("finalTitle");const finalMessage=document.getElementById("finalMessage");resultCard.classList.remove("result-win","result-lose");finalTitle.classList.remove("final-win-title","final-lose-title");
-if(winner==="Usuario"){resultCard.classList.add("result-win");finalTitle.classList.add("final-win-title");finalIcon.textContent="🎉🏆";finalTitle.textContent="¡ENHORABUENA!";finalMessage.textContent="Has ganado a la IA. "+message;launchConfetti()}else{resultCard.classList.add("result-lose");finalTitle.classList.add("final-lose-title");finalIcon.textContent="💀🤖";finalTitle.textContent="HAS PERDIDO";finalMessage.textContent="La IA gana la partida. "+message}
-document.getElementById("historyLog").style.display="none";document.getElementById("historyLog").innerHTML="";showScreen("endScreen")}
-function launchConfetti(){const colors=["#22c55e","#eab308","#3b82f6","#ec4899","#f97316","#a855f7","#ef4444"];for(let i=0;i<140;i++){const confetti=document.createElement("div");confetti.className="confetti-piece";confetti.style.left=Math.random()*100+"vw";confetti.style.backgroundColor=colors[Math.floor(Math.random()*colors.length)];confetti.style.animationDuration=(2.5+Math.random()*2.5)+"s";confetti.style.animationDelay=Math.random()*.7+"s";document.body.appendChild(confetti);setTimeout(()=>{confetti.remove()},6000)}}
-function restartGame(){stones=20;gameOver=false;moves=[];document.getElementById("log").innerHTML="";renderStones();updateText();addLog("Nueva partida iniciada. Turno de "+username+".");showScreen("gameScreen")}
-async function showHistory(){const historyLog=document.getElementById("historyLog");historyLog.style.display="block";try{const response=await fetch("/history");const history=await response.json();if(history.length===0){historyLog.innerHTML="<p>No hay partidas guardadas.</p>";return}historyLog.innerHTML=history.map(game=>`<p><strong>${game.fecha}</strong><br>Usuario: ${game.usuario}<br>Ganador: ${game.ganador}<br>Movimientos: ${game.movimientos.length}</p><hr>`).join("")}catch(error){historyLog.innerHTML="<p>No se pudo cargar el histórico.</p>"}}
 </script>
 </body>
 </html>
