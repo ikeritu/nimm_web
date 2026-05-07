@@ -43,7 +43,48 @@ function addLog(text){const log=document.getElementById("log");log.innerHTML+=`<
 async function playerMove(amount){if(gameOver)return;if(amount>stones)return;stones-=amount;moves.push({jugador:username,retira:amount,quedan:stones});addLog(`${username} retira ${amount} piedra(s). Quedan ${stones}.`);renderStones();updateText();if(stones===0){await endGame("IA",`${username} retiró la última piedra.`);return}disableButtons(true);setTimeout(async()=>{await aiTurn();if(!gameOver){disableButtons(false);updateText()}},800)}
 async function aiTurn(){if(gameOver)return;const response=await fetch("/ai-move",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({stones})});const data=await response.json();const amount=data.move;stones-=amount;moves.push({jugador:"IA",retira:amount,quedan:stones});addLog(`IA retira ${amount} piedra(s). Quedan ${stones}.`);renderStones();updateText();if(stones===0){await endGame("Usuario","La IA retiró la última piedra.")}}
 function disableButtons(disabled){document.getElementById("btn1").disabled=disabled;document.getElementById("btn2").disabled=disabled}
-async function endGame(winner,message){gameOver=true;try{await fetch("/save-game",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:username,winner:winner,moves:moves})})}catch(error){console.log("No se pudo guardar/enviar la partida:",error)}
+function endGame(winner,message){
+    gameOver = true;
+
+    const resultCard = document.getElementById("resultCard");
+    const finalIcon = document.getElementById("finalIcon");
+    const finalTitle = document.getElementById("finalTitle");
+    const finalMessage = document.getElementById("finalMessage");
+
+    resultCard.classList.remove("result-win","result-lose");
+    finalTitle.classList.remove("final-win-title","final-lose-title");
+
+    if(winner === "Usuario"){
+        resultCard.classList.add("result-win");
+        finalTitle.classList.add("final-win-title");
+        finalIcon.textContent = "🎉🏆";
+        finalTitle.textContent = "¡ENHORABUENA!";
+        finalMessage.textContent = "Has ganado a la IA. " + message;
+        launchConfetti();
+    }else{
+        resultCard.classList.add("result-lose");
+        finalTitle.classList.add("final-lose-title");
+        finalIcon.textContent = "💀🤖";
+        finalTitle.textContent = "HAS PERDIDO";
+        finalMessage.textContent = "La IA gana la partida. " + message;
+    }
+
+    showScreen("endScreen");
+
+    fetch("/save-game",{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+            username: username,
+            winner: winner,
+            moves: moves
+        })
+    }).catch(error=>{
+        console.log("No se pudo guardar/enviar la partida:", error);
+    });
+}
 const resultCard=document.getElementById("resultCard");const finalIcon=document.getElementById("finalIcon");const finalTitle=document.getElementById("finalTitle");const finalMessage=document.getElementById("finalMessage");resultCard.classList.remove("result-win","result-lose");finalTitle.classList.remove("final-win-title","final-lose-title");
 if(winner==="Usuario"){resultCard.classList.add("result-win");finalTitle.classList.add("final-win-title");finalIcon.textContent="🎉🏆";finalTitle.textContent="¡ENHORABUENA!";finalMessage.textContent="Has ganado a la IA. "+message;launchConfetti()}else{resultCard.classList.add("result-lose");finalTitle.classList.add("final-lose-title");finalIcon.textContent="💀🤖";finalTitle.textContent="HAS PERDIDO";finalMessage.textContent="La IA gana la partida. "+message}
 document.getElementById("historyLog").style.display="none";document.getElementById("historyLog").innerHTML="";showScreen("endScreen")}
